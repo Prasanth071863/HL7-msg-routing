@@ -1,0 +1,397 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+    xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+    xmlns="http://www.mulesoft.org/schema/mule/core"
+    xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+    xmlns:http="http://www.mulesoft.org/schema/mule/http"
+    xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+        http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+    <munit:config name="systemactivemq-test-suite.xml" />
+
+    <!-- ============================================================ -->
+    <!-- Test 1: Happy path — APIKit router routes successfully (200) -->
+    <!-- ============================================================ -->
+
+    <!-- ============================================================== -->
+    <!-- Test 2: NOT_FOUND — error handler should return 404             -->
+    <!-- ============================================================== -->
+
+    <!-- ============================================================== -->
+    <!-- Test 3: BAD_REQUEST — error handler should return 400          -->
+    <!-- ============================================================== -->
+
+    <!-- ============================================================== -->
+    <!-- Helper sub-flows: used by then-call to raise specific errors    -->
+    <!-- ============================================================== -->
+	<munit:test name="systemactivemq-test-suite-systemactivemq-APIKIT:BAD_REQUEST" doc:id="f34d41a3-6643-499c-a942-989825907d91" description="Test" expectedErrorType="APIKIT:BAD_REQUEST">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="025460e0-3aec-4ae2-a1b4-bd4a9a7ae0fb" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemactivemq-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:BAD_REQUEST" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemactivemq-main" doc:id="318b73f5-2bb7-4b52-8615-c82cd29805d2" name="systemactivemq-main"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-systemactivemq-APIKIT:NOT_FOUND" doc:id="6bf28a2e-c578-49ab-8f3c-49116fda952a" description="Test" expectedErrorType="APIKIT:NOT_FOUND">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="aad475d0-6510-4e9d-95b5-bf43f8dc4541" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemactivemq-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemactivemq-main" doc:id="bef09a57-27c8-4d8e-9e42-caa63a38dc5a" name="systemactivemq-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-systemactivemq-APIKIT:UNSUPPORTED_MEDIA_TYPE" doc:id="3f5dba6c-8c3e-4374-803c-bbb7c0ad8253" description="Test" expectedErrorType="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="ef421028-a22d-46f5-9bca-2258d87a9408" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemactivemq-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:UNSUPPORTED_MEDIA_TYPE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemactivemq-main" doc:id="bb149553-3b5b-4aef-9ea9-d31d74d02a17" name="systemactivemq-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-systemactivemq-APIKIT:METHOD_NOT_ALLOWED" doc:id="a2024614-4e4e-4376-a8cb-24a603db70c1" description="Test" expectedErrorType="APIKIT:METHOD_NOT_ALLOWED">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="c7c70dd8-917c-425a-8eca-27cb204f6693" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemactivemq-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:METHOD_NOT_ALLOWED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemactivemq-main" doc:id="069a22f0-0627-438c-a8e6-83a2f1493d33" name="systemactivemq-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-systemactivemq-APIKIT:NOT_ACCEPTABLE" doc:id="b37ad072-fee1-4b9e-8199-18a5c010c333" description="Test" expectedErrorType="APIKIT:NOT_ACCEPTABLE">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="38bffd16-4fa1-40c2-9d99-6b22129ace8c" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemactivemq-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_ACCEPTABLE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemactivemq-main" doc:id="8ae39adb-89a9-434b-a431-9b520ffc2d15" name="systemactivemq-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-systemactivemq-APIKIT:NOT_IMPLEMENTED" doc:id="6969562e-444c-4c03-903b-eb20a17fdb8c" description="Test" expectedErrorType="APIKIT:NOT_IMPLEMENTED">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="3a6a7dee-0a56-4e20-b92d-9606b0ffd79b" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemactivemq-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_IMPLEMENTED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemactivemq-main" doc:id="4f22b2f4-4f3a-4678-a358-e5d292e22c39" name="systemactivemq-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-systemactivemq-consoleTest" doc:id="692a5bae-d652-43f4-bc6c-ecdb72dec643" description="Test" expectedErrorType="APIKIT:NOT_FOUND">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="48e18e67-d236-4291-9b37-520b580d21fc" processor="apikit:console">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemactivemq-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemactivemq-console" doc:id="6930b087-209d-4523-b46d-1d647ad0bae0" name="systemactivemq-console"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-post:\admission\publish:application\json:systemactivemq-configTest" doc:id="56eb81f7-4e3a-4632-9fb8-59f13c152dec" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="43e037c2-a45f-4b08-b846-30cadfabefcb" processor="jms:publish">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Publish" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="a568d36e-891e-4ffd-876d-7cc1a323d718" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="JMS_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[output application/json --- { "status": "SUCCESS", "message": "Patient record inserted." }]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="591c935b-1e74-453e-a02f-3f3b98d5e10a" >
+				<munit:payload value='#[{&#10;"mrn": "MRN-001",&#10;"visitId": "VIS-2024-001",&#10;"eventType": "ADT_A01",&#10;"ward": "CARDIO",&#10;"admitDatetime": "2024-05-15T08:30:00",&#10;"hl7MessageId": "MSG-001"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\admission\publish:application\json:systemactivemq-config" doc:id="3793b45b-5b0d-43d2-8182-7f1f43510166" name="post:\admission\publish:application\json:systemactivemq-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-billingsystemTest" doc:id="d1a989f2-21ff-4bf5-bdc3-a2ae17e9731e" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="8b8c5ce2-8fc5-4501-b068-6baf3ec8f02f" processor="db:insert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="7bdf821d-c5cc-4f9c-8266-39f4bc6a68fa" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[output application/json --- { "status": "Published" }]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="599ac421-58f9-4fd3-86b6-c0ec72f6befd" >
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to billingsystem" doc:id="fd0a0905-55bd-41ad-8f41-eb13370c6a2d" name="billingsystem"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-pharmacysystemTest" doc:id="636d7c45-a03a-40ee-8359-bd58d969c4e4" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="c7e89b97-9862-46b9-9663-cc301801e418" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="6497c0ec-65db-4cfd-b83e-a95a88a42306" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[output application/json --- { "status": "Published" }]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="9825ac13-97e4-4606-a88c-eeb6f200b162">
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to pharmacysystem" doc:id="0fa2530f-ac84-47b8-9f72-791a56d9033a" name="pharmacysystem"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-EHRSTest" doc:id="51eec6ec-9929-4f94-9773-96e70ed29b0a" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="2d1aac92-75af-4dc1-abf7-c531508c8eaf" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="00fa0ac1-a52f-4e34-af2a-efb8f1eb0640" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[output application/json --- { "status": "Published" }]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="4b3b15cd-1958-4bba-aa45-4d376d00ae53">
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to EHRS" doc:id="b2a6a814-73ed-4303-9c4f-39dfb662be47" name="EHRS"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-nursingstationTest" doc:id="14344518-9796-4242-b604-61e27a09594d" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="d893ab19-b9ca-42a0-82b2-30d4c68fd7da" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="00fa0ac1-a52f-4e34-af2a-efb8f1eb0640" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[output application/json --- { "status": "Published" }]' />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="64249fcf-ec28-45f6-84b8-460712025584">
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to nursingstation" doc:id="420b8f84-dfcc-4db8-b014-b06c74e972f9" name="nursingstation"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-nursingstationDB:BAD_SQL_SYNTAX" doc:id="2f91abeb-b313-4f2d-807c-4428c99a7d29" description="Test" expectedErrorType="DB:BAD_SQL_SYNTAX">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="e53e9aad-e4c2-46ae-93ae-6b75e8818c85" processor="db:insert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="00fa0ac1-a52f-4e34-af2a-efb8f1eb0640" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:BAD_SQL_SYNTAX" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="6ac37256-6973-484e-b123-af6e00b9d0a1" >
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to nursingstation" doc:id="caf009d3-9d24-42bf-ad2d-d20702e46991" name="nursingstation"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-nursingstationDB:CONNECTIVITY" doc:id="3ac1868b-75de-4799-a7ac-8981ac4860d7" description="Test" expectedErrorType="DB:CONNECTIVITY">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="bbc077be-1ce7-42da-b43b-ca0db41e9dfa" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="00fa0ac1-a52f-4e34-af2a-efb8f1eb0640" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:CONNECTIVITY" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="9df6dea5-65be-44d3-bd81-acca38847ee9">
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to nursingstation" doc:id="f22e804b-5af9-41f0-8529-da82870a2ba9" name="nursingstation"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-nursingstationDB:QUERY_EXECUTION" doc:id="dba6ff2e-c2fd-480a-9490-c617f9177f39" description="Test" expectedErrorType="DB:QUERY_EXECUTION">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="c0f7de99-806b-4514-85bc-e5c291340823" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="00fa0ac1-a52f-4e34-af2a-efb8f1eb0640" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:QUERY_EXECUTION" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="5ca0f72d-eac5-4cd5-973a-8b96707378fd" >
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to nursingstation" doc:id="629671fd-d90e-4e53-a3e6-641f6da3c22f" name="nursingstation" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-nursingstationDB:RETRY_EXHAUSTED" doc:id="43d59c25-87e8-4649-813b-aec5d499d905" description="Test" expectedErrorType="DB:RETRY_EXHAUSTED">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="c0debd89-6642-4427-b641-adda4ef0e2be" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="00fa0ac1-a52f-4e34-af2a-efb8f1eb0640" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:RETRY_EXHAUSTED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="e7863cb1-40b5-4f2d-9467-8535dd2f0e96" >
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to nursingstation" doc:id="cf1d4079-6534-4434-a98b-830bf39de455" name="nursingstation" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-post:\admission\publish:application\json:systemactivemq-JMS:SECURITY" doc:id="ccb3f47d-13cb-432b-8717-2d7e484d24a0" description="Test" expectedErrorType="JMS:SECURITY">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="2ff023c5-2a50-4d47-9a52-dbaca8fbfad0" processor="jms:publish" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Publish" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="a568d36e-891e-4ffd-876d-7cc1a323d718" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="JMS_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="JMS:SECURITY" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="4a600823-adf1-4556-bb61-3bdf3eb5d218" >
+				<munit:payload value='#[{&#10;"mrn": "MRN-001",&#10;"visitId": "VIS-2024-001",&#10;"eventType": "ADT_A01",&#10;"ward": "CARDIO",&#10;"admitDatetime": "2024-05-15T08:30:00",&#10;"hl7MessageId": "MSG-001"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\admission\publish:application\json:systemactivemq-config" doc:id="706ab756-a220-4337-b479-9171106d0097" name="post:\admission\publish:application\json:systemactivemq-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-post:\admission\publish:application\json:systemactivemq-JMS:ILLEGAL_BODY" doc:id="dc30153d-01e5-4567-ba08-7f7a66f378c1" description="Test" expectedErrorType="JMS:ILLEGAL_BODY">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="61c0ee91-8990-4b25-80bc-4a04d662b0da" processor="jms:publish" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Publish" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="a568d36e-891e-4ffd-876d-7cc1a323d718" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="JMS_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="JMS:ILLEGAL_BODY" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="23a66878-3144-4182-bfd1-7f9a59ac7994" >
+				<munit:payload value='#[{&#10;"mrn": "MRN-001",&#10;"visitId": "VIS-2024-001",&#10;"eventType": "ADT_A01",&#10;"ward": "CARDIO",&#10;"admitDatetime": "2024-05-15T08:30:00",&#10;"hl7MessageId": "MSG-001"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\admission\publish:application\json:systemactivemq-config" doc:id="503b132f-87bb-4f81-8550-c71ab63e7050" name="post:\admission\publish:application\json:systemactivemq-config" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-post:\admission\publish:application\json:systemactivemq-JMS:PUBLISHING" doc:id="4f8bbdb2-3e72-4e81-a739-d4a9748dab63" description="Test" expectedErrorType="JMS:PUBLISHING">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="a3b77a65-f5b2-4667-be40-0c0c028b6fdf" processor="jms:publish" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Publish" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="a568d36e-891e-4ffd-876d-7cc1a323d718" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="JMS_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="JMS:PUBLISHING" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="a0c35851-7947-4005-830e-959a6ff165b2" >
+				<munit:payload value='#[{&#10;"mrn": "MRN-001",&#10;"visitId": "VIS-2024-001",&#10;"eventType": "ADT_A01",&#10;"ward": "CARDIO",&#10;"admitDatetime": "2024-05-15T08:30:00",&#10;"hl7MessageId": "MSG-001"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\admission\publish:application\json:systemactivemq-config" doc:id="2b509ea5-2d3b-4941-b6cf-f7ad6c453077" name="post:\admission\publish:application\json:systemactivemq-config" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemactivemq-test-suite-post:\admission\publish:application\json:systemactivemq-JMS:DESTINATION_NOT_FOUND" doc:id="14c0bfdc-192d-4315-8678-d9f66534ba4b" description="Test" expectedErrorType="JMS:DESTINATION_NOT_FOUND">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="55d67223-958a-4f4e-8488-1633bced4b83" processor="jms:publish" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Publish" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="a568d36e-891e-4ffd-876d-7cc1a323d718" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="JMS_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="JMS:DESTINATION_NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="58828e8a-372b-471c-84e3-018902050c56" >
+				<munit:payload value='#[{&#10;"mrn": "MRN-001",&#10;"visitId": "VIS-2024-001",&#10;"eventType": "ADT_A01",&#10;"ward": "CARDIO",&#10;"admitDatetime": "2024-05-15T08:30:00",&#10;"hl7MessageId": "MSG-001"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\admission\publish:application\json:systemactivemq-config" doc:id="892566a0-eb36-43c7-9bb6-3068b28c5b47" name="post:\admission\publish:application\json:systemactivemq-config" />
+		</munit:execution>
+	</munit:test>
+
+</mule>

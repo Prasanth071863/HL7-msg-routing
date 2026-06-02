@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule
+	xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd">
+
+	<!-- ========== APIKIT Error Handler ========== -->
+	<error-handler name="errorhandlingError_Handler"
+		doc:id="dec2c411-cc47-4858-960f-192e32968b96">
+
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="On Error Propagate"
+			doc:id="f0b4c774-b351-45e8-915b-9a2eb3da0b2f"
+			type="APIKIT:BAD_REQUEST">
+			<ee:transform doc:name="Transform Message"
+				doc:id="717d4872-c4a0-43a9-a2d9-9a335e066895">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Bad request"}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[400]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="On Error Propagate1"
+			doc:id="9a5a77af-2d7a-4bcf-b751-180726b89232" type="APIKIT:NOT_FOUND">
+			<ee:transform doc:name="Transform Message"
+				doc:id="623711f0-462d-458a-b355-f1ce2df5b2e7">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[404]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="On Error Propagate2"
+			doc:id="33c92eea-0e58-42b0-8a7f-19ca4de39e88"
+			type="APIKIT:METHOD_NOT_ALLOWED">
+			<ee:transform doc:name="Transform Message"
+				doc:id="fd889faa-0af8-4cf5-ab69-69bc45abe920">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Method not allowed"}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[405]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="On Error Propagate3"
+			doc:id="b6cc88cf-7774-4314-b229-deccdf3ce8da"
+			type="APIKIT:NOT_ACCEPTABLE">
+			<ee:transform doc:name="Transform Message"
+				doc:id="8b0cee62-7171-4367-88bb-887d6da8781c">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not acceptable"}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[406]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="On Error Propagate4"
+			doc:id="fe74d5d2-d33d-4885-87e2-8e1d14133dea"
+			type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+			<ee:transform doc:name="Transform Message"
+				doc:id="c17a288a-8e88-467b-8bdc-2009f03d8ea9">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Unsupported media type"}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[415]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="On Error Propagate5"
+			doc:id="aba8bfc2-5ecf-4a4d-b55d-e51d2b2a7234"
+			type="APIKIT:NOT_IMPLEMENTED">
+			<ee:transform doc:name="Transform Message"
+				doc:id="3a799f7d-27b4-4666-9a48-448c1d9454dd">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not Implemented"}]]></ee:set-payload>
+				</ee:message>
+				<ee:variables>
+					<ee:set-variable variableName="httpStatus"><![CDATA[501]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+
+	</error-handler>
+
+
+	<!-- ========== Main Error Handler ========== -->
+	<error-handler name="errorhandlingError_Handler-main"
+		doc:id="c15bc746-e66e-40e3-9153-7e7e5ff81357">
+
+		<!-- 1. FILE:CONNECTIVITY -->
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="FILE:CONNECTIVITY"
+			doc:id="3b10f139-fcf7-48c4-b7d9-c30a6f6a798e"
+			type="FILE:CONNECTIVITY">
+			<ee:transform doc:name="Transform Message"
+				doc:id="851eaff4-b76f-47ef-b634-8bed5a45d2c1">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 503,
+        errorType: "File Connectivity Error",
+        errorDescription: "Unable to access the file system. Please check file path and permissions."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+
+		<!-- 2. FILE:ACCESS_DENIED -->
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="FILE:ACCESS_DENIED"
+			doc:id="55955ca9-44be-49ee-866b-7cd2468f3cf8"
+			type="FILE:ACCESS_DENIED">
+			<ee:transform doc:name="Transform Message"
+				doc:id="6cddc3f5-6cff-4813-a325-99968fb98462">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 403,
+        errorType: "File Access Denied Error",
+        errorDescription: "Access to the file or directory is denied. Please verify file permissions."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+
+		<!-- 3. FILE:FILE_LOCK -->
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="FILE:FILE_LOCK"
+			doc:id="bf078004-1d04-40c5-8e3a-43f97306740d"
+			type="FILE:FILE_LOCK">
+			<ee:transform doc:name="Transform Message"
+				doc:id="d9777b29-bef2-4f77-be77-c2acbbc86462">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 423,
+        errorType: "File Lock Error",
+        errorDescription: "The file is currently locked by another process. Please try again later."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+
+		<!-- 4. FILE:ILLEGAL_PATH -->
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="FILE:ILLEGAL_PATH"
+			doc:id="b3cdd775-5936-4300-bf0b-929951d1e216"
+			type="FILE:ILLEGAL_PATH">
+			<ee:transform doc:name="Transform Message"
+				doc:id="2ea76172-ad5d-4266-8fd7-e62d14d46a64">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 400,
+        errorType: "Illegal File Path Error",
+        errorDescription: "The provided file path is invalid or malformed. Please verify the path."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+
+	</error-handler>
+
+</mule>

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:sockets="http://www.mulesoft.org/schema/mule/sockets" xmlns:email="http://www.mulesoft.org/schema/mule/email" xmlns:ftp="http://www.mulesoft.org/schema/mule/ftp" xmlns:batch="http://www.mulesoft.org/schema/mule/batch" xmlns:file="http://www.mulesoft.org/schema/mule/file" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd
+http://www.mulesoft.org/schema/mule/batch http://www.mulesoft.org/schema/mule/batch/current/mule-batch.xsd
+http://www.mulesoft.org/schema/mule/ftp http://www.mulesoft.org/schema/mule/ftp/current/mule-ftp.xsd
+http://www.mulesoft.org/schema/mule/email http://www.mulesoft.org/schema/mule/email/current/mule-email.xsd
+http://www.mulesoft.org/schema/mule/sockets http://www.mulesoft.org/schema/mule/sockets/current/mule-sockets.xsd">
+    <http:listener-config name="patient-process-api-httpListenerConfig">
+        <http:listener-connection host="localhost" port="8081" />
+    </http:listener-config>
+    <apikit:config name="patient-process-api-config" api="resource::b70aa4dd-4efb-443d-9265-292491794c24:process-api:1.0.0:raml:zip:process-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+	<http:request-config name="HTTP_Request_config" doc:name="HTTP Request config" doc:id="8362e561-bf1e-476a-99cc-30de29059c51" >
+		<http:request-connection />
+	</http:request-config>
+	<http:request-config name="HTTP_Request_config1" doc:name="HTTP Request config" doc:id="b1d9ef4b-9c0b-4ab1-b6dd-18fd37363136" >
+		<http:request-connection host="localhost" port="8084" />
+	</http:request-config>
+	<http:request-config name="HTTP_Request_config2" doc:name="HTTP Request config" doc:id="0c5d17b0-d647-45af-9359-dc458bef22ff" >
+		<http:request-connection host="localhost" port="8083" />
+	</http:request-config>
+	<http:request-config name="HTTP_Request_config3" doc:name="HTTP Request config" doc:id="bba5b945-43da-4f6d-b1cf-1eb9c48230a3" >
+		<http:request-connection host="localhost" port="8082" />
+	</http:request-config>
+	<file:config name="File_Config" doc:name="File Config" doc:id="d46a8803-4296-4f0d-9184-c84cc9972df2" />
+	<file:config name="File_Config1" doc:name="File Config" doc:id="7da96443-f482-4bd2-adb3-c922cf86473b" >
+		<file:connection workingDir="C:\project\hl7-input" />
+	</file:config>
+	<file:config name="File_Config2" doc:name="File Config" doc:id="c80c18ad-d958-4ae8-9d1d-dd578ba2b293" >
+		<file:connection workingDir="C:/project/hl7-input" />
+	</file:config>
+	<file:config name="File_Config3" doc:name="File Config" doc:id="bf4832a5-827d-4eb2-85d4-83caa9e02b58" >
+		<file:connection workingDir="C:/project/hl7-input" />
+	</file:config>
+	<file:config name="File_Config4" doc:name="File Config" doc:id="14498c77-ba1e-4a30-8be5-13702531884d" >
+		<file:connection workingDir="C:/project/hl7-input" />
+	</file:config>
+	<file:config name="File_Config5" doc:name="File Config" doc:id="e82b7191-9426-4d3c-a13e-c52293b62fcd" >
+		<file:connection workingDir="C:\project\hl7-input" />
+	</file:config>
+	<email:smtp-config name="Email_SMTP" doc:name="Email SMTP" doc:id="bf584215-bd10-44f3-bb3a-2bbe769616cd" >
+		<email:smtp-connection host="smtp.gmail.com" port="587" user="prasanthreddy0718@gmail.com" password="wmjnhgtntxecqxte&#10; " >
+			<email:properties >
+				<email:property key="mail.smtp.starttls.enable" value="true" />
+			</email:properties>
+		</email:smtp-connection>
+	</email:smtp-config>
+	<flow name="patient-process-api-main">
+        <http:listener config-ref="patient-process-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="patient-process-api-config" />
+		<error-handler ref="errorhandlingError_Handler" />
+    </flow>
+    <flow name="patient-process-api-console">
+        <http:listener config-ref="patient-process-api-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="patient-process-api-config" />
+		<error-handler >
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="80228fb0-3019-49a6-aa55-45ff425e6cf3" type="APIKIT:NOT_FOUND">
+				<ee:transform doc:name="Transform Message" doc:id="4446591f-74cb-46ff-9180-70021b230e93" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+					</ee:message>
+					<ee:variables >
+						<ee:set-variable variableName="httpStatus" ><![CDATA[404]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+			</on-error-propagate>
+		</error-handler>
+    </flow>
+	<flow name="patient-process-apiFlow" doc:id="bb8a93fa-b4dc-4466-87da-082378a72b15" >
+		<http:listener doc:name="Listener" doc:id="50426fed-a181-40fd-9b48-23ac05195a30" config-ref="patient-process-api-httpListenerConfig" path="/project"/>
+		<file:list doc:name="List" doc:id="0a10161d-dfdb-4be4-97be-df647cdc7b18" config-ref="File_Config1" directoryPath="C:/project/hl7-input">
+		</file:list>
+		<foreach doc:name="For Each" doc:id="087a0c6f-7095-472a-8130-9713012fbc6f" >
+			<file:read doc:name="Read" doc:id="2f7fe806-c78b-4c18-926b-c7ce1d0a5fd4" config-ref="File_Config5" path="#[attributes.fileName]"/>
+		</foreach>
+		<ee:transform doc:name="Transform Message" doc:id="b21a4076-ed29-4fe8-a39c-f934e98488f2">
+						<ee:message>
+							<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload map (item, index) ->
+    do {
+        var hl7Text = item.payload as String
+        var lines = hl7Text splitBy "\r\n"
+        var lines2 = if (sizeOf(lines) > 1) lines else (hl7Text splitBy "\r")
+        var segments = if (sizeOf(lines2) > 1) lines2 else (hl7Text splitBy "\n")
+        var msh = ((segments filter ($ startsWith "MSH"))[0] default "MSH") splitBy "|"
+        var pid = ((segments filter ($ startsWith "PID"))[0] default "PID") splitBy "|"
+        var pv1 = ((segments filter ($ startsWith "PV1"))[0] default "PV1") splitBy "|"
+        var nameField    = (pid[5] default "") splitBy "^"
+        var addressField = (pid[11] default "") splitBy "^"
+        var locationField= (pv1[3] default "") splitBy "^"
+        var doctorField  = (pv1[7] default "") splitBy "^"
+        var mrnField     = (pid[3] default "") splitBy "^"
+        ---
+        {
+          mrn:                 mrnField[0] default "UNKNOWN",
+          lastName:            nameField[0] default "",
+          firstName:           nameField[1] default "",
+          dob:                 if ((sizeOf(pid[7] default "")) > 0) pid[7] else "",
+          gender:              pid[8] default "",
+          address:             ((addressField[0] default "") ++ ", " ++ (addressField[2] default "") ++ ", " ++ (addressField[3] default "") ++ " " ++ (addressField[4] default "")),
+          phone:               pid[13] default "",
+          visitId:             pv1[19] default "",
+          visitType:           pv1[2] default "",
+          ward:                locationField[0] default "",
+          bed:                 locationField[1] default "",
+          attendingDoctorId:   doctorField[0] default "",
+          attendingDoctorName: ((doctorField[2] default "") ++ " " ++ (doctorField[1] default "")),
+          admitDatetime:       if ((sizeOf(pv1[44] default "")) > 0) pv1[44] else "",
+          eventType:           "ADT_A01",
+          hl7MessageId:        msh[9] default "",
+          hl7Version:          "2.5"
+        }
+    }]]></ee:set-payload>
+						</ee:message>
+					</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="2a52c598-7d09-464c-b371-342e270931f8" message="#[payload]" />
+		<batch:job jobName="patient-process-apiBatch_Job" doc:id="ed6b393b-c03a-4cb9-a4c9-01336b6d815e" blockSize="10" schedulingStrategy="ROUND_ROBIN">
+			<batch:process-records >
+				<batch:step name="Batch_Step" doc:id="a44188b2-8324-48a2-bb9a-bd2228230708" acceptPolicy="ALL">
+					<set-variable value="#[payload]" doc:name="Save Payload" doc:id="5a785a45-63c2-4b0b-93b1-7a23f1f7c785" variableName="originalPayload"/>
+					<logger level="INFO" doc:name="Logger" doc:id="e4b0b5db-f10a-48b6-bd55-594f3b6a732c" message='#[write(payload, "application/json")]'/>
+					<http:request doc:name="Request to DB" doc:id="1ec968ae-651d-4459-936c-93517bf8b949" config-ref="HTTP_Request_config1" method="POST" path='/api/patient'/>
+					<set-payload value="#[vars.originalPayload]" doc:name="Set Payload" doc:id="dbfbed61-e2bd-45fb-bfeb-3d8fe0949bd0" />
+					<logger level="INFO" doc:name="Logger" doc:id="6d003e95-a1d2-420d-b8f5-78661e94bd0f" message='#[payload]' />
+					<ee:transform doc:name="Transform Message" doc:id="34960cf7-5c3b-4cc1-8fcd-add488ddff3d">
+						<ee:message>
+							<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  mrn:           payload.mrn default "UNKNOWN",
+  visitId:       payload.visitId default "",
+  eventType:     payload.eventType default "ADT_A01",
+  ward:          payload.ward default "",
+  admitDatetime: payload.admitDatetime default "",
+  hl7MessageId:  payload.hl7MessageId default ""
+}]]></ee:set-payload>
+						</ee:message>
+					</ee:transform>
+					<http:request doc:name="Request-AMQ" doc:id="44522971-1de9-4312-b95f-1d2a18bdf519" config-ref="HTTP_Request_config3" method="POST" path="api/admission/publish" />
+					<logger level="INFO" doc:name="Logger" doc:id="39e3236f-3f78-481d-9429-013c62d5bfad" message="#[payload]"/>
+					<ee:transform doc:name="Transform Message" doc:id="ba15e4f3-4b08-4295-a4af-5ec605368397" >
+						<ee:message >
+							<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+						</ee:message>
+					</ee:transform>
+				</batch:step>
+			</batch:process-records>
+			<batch:on-complete >
+				<logger level="INFO" doc:name="Logger" doc:id="41e6ceb8-8a16-4c35-8efc-31c39f3300fc" message='#[%dw 2.0&#10;output text/plain&#10;---&#10;"HL7 Batch Complete\n" ++&#10;"Success: " ++ (payload.successfulRecords default 0 as String) ++ "\n" ++&#10;"Failed : " ++ (payload.failedRecords default 0 as String) ++ "\n" ++&#10;"Time   : " ++ (now())]'/>
+				<email:send doc:name="Send" doc:id="e96eb6f7-ee2d-44e3-acb7-60a9de2940c5" config-ref="Email_SMTP" fromAddress="prasanthreddy0718@gmail.com" subject='#["records"]'>
+					<email:to-addresses >
+						<email:to-address value="prasanthreddy0763@gmail.com" />
+					</email:to-addresses>
+					<email:body contentType="text/plain">
+						<email:content ><![CDATA[#[%dw 2.0
+output text/plain
+---
+"HL7 Batch Complete\n" ++
+"Success: " ++ (payload.successfulRecords default 0 as String) ++ "\n" ++
+"Failed : " ++ (payload.failedRecords default 0 as String) ++ "\n" ++
+"Time   : " ++ (now())]]]></email:content>
+					</email:body>
+				</email:send>
+			</batch:on-complete>
+		</batch:job>
+		<ee:transform doc:name="Transform Message" doc:id="0a6f5679-e82c-44f4-9d64-5ca112d12930" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	status: "email sent"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<error-handler ref="errorhandlingError_Handler-main" />
+		
+	</flow>
+</mule>

@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+    xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+    xmlns="http://www.mulesoft.org/schema/mule/core"
+    xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+    xmlns:http="http://www.mulesoft.org/schema/mule/http"
+    xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+        http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+    <munit:config name="systemdb12-test-suite.xml" />
+	<munit:test name="systemdb12-test-suite-post:\patient:application\json:systemdb12-APIKIT:BAD_REQUEST" doc:id="fe6ece3d-20be-4528-bc43-13872f7ddcf4" description="Test" expectedErrorType="APIKIT:BAD_REQUEST">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="4e26e6e9-bb24-4f08-9de2-4640b573a1cc" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemdb12-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:BAD_REQUEST" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to post:\patient:application\json:systemdb12-config" doc:id="e8f32f4a-dcf2-4aaf-be63-89e7542f61ee" name="systemdb12-main"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemdb12-test-suite-systemdb12-APIKIT:METHOD_NOT_ALLOWED" doc:id="ed306c11-aa5b-4168-ae8b-47f53cb01d2c" description="Test" expectedErrorType="APIKIT:METHOD_NOT_ALLOWED">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="122f1ef4-a568-4489-950f-414731b35034" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemdb12-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:METHOD_NOT_ALLOWED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemdb12-main" doc:id="722b3f2e-224e-4d7a-9da7-e185d5e92414" name="systemdb12-main"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemdb12-test-suite-systemdb12-APIKIT:NOT_FOUND" doc:id="0215b535-dca1-4878-877f-f0df530c75e9" description="Test" expectedErrorType="APIKIT:NOT_FOUND">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="fc86e0aa-f1a1-4c38-93b8-b52836e34bb6" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemdb12-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemdb12-main" doc:id="9c906c76-b5f4-4efb-8aa6-0aed61621741" name="systemdb12-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemdb12-test-suite-systemdb12-APIKIT:UNSUPPORTED_MEDIA_TYPE" doc:id="2f5d88c9-9c82-4436-8d6c-db6c1264ae74" description="Test" expectedErrorType="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="4c843b0b-924b-4c1f-b8c7-34bdc9cdca7e" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemdb12-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:UNSUPPORTED_MEDIA_TYPE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemdb12-main" doc:id="f08dd37d-45c8-4975-b112-9c4a8143926c" name="systemdb12-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemdb12-test-suite-systemdb12-APIKIT:NOT_ACCEPTABLE" doc:id="1f0cc909-b70d-41c8-95d6-783690843a03" description="Test" expectedErrorType="APIKIT:NOT_ACCEPTABLE">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="732d0ee2-eef8-44c8-8a4f-36e110feb830" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemdb12-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_ACCEPTABLE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemdb12-main" doc:id="cd225068-0542-44f9-8583-c028c12a7cde" name="systemdb12-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemdb12-test-suite-systemdb12-APIKIT:APIKIT:NOT_IMPLEMENTED" doc:id="cbccde35-b0d1-4f86-b737-388eb2fc0878" description="Test" expectedErrorType="APIKIT:NOT_IMPLEMENTED">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="31171afa-e8bf-4f6f-969e-8ac77cce7d46" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemdb12-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_IMPLEMENTED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemdb12-main" doc:id="bf126c0a-9cb8-4cb6-a358-e9cf94c1c4bf" name="systemdb12-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="Systemdb12-test-suite-systemdb12-APIKIT:NOT_FOUND" doc:id="1d6948cf-d8f9-4432-85da-cdcb285939f5" description="Test" expectedErrorType="APIKIT:NOT_FOUND">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="b8b0ec94-d4bb-46ca-999f-3257ff87ca2a" processor="apikit:console" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="systemdb12-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to systemdb12-console" doc:id="5895f8c4-919d-4140-8190-674f5e88301d" name="systemdb12-console"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemdb12-test-suite-post:\patient:application\json:systemdb12-DBinsert" doc:id="1d8f29eb-a25b-4ae9-93ba-e31cf9cf0083" description="Test">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="e37a1c40-8e7f-4ed4-b211-f00def90e873" processor="db:insert">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="46961303-7095-49cf-8a65-dbf45b8bb561" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[output application/json --- { "status": "SUCCESS", "message": "Patient record inserted." }]' mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="4c95dad1-585f-4a2c-b4c9-5cd268b8d8c1" >
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\patient:application\json:systemdb12-config" doc:id="edab7692-ff6b-4f80-ba45-43471fd98726" name="post:\patient:application\json:systemdb12-config"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemdb12-test-suite-post:\patient:application\json:systemdb12-DB:BAD_SQL_SYNTAX" doc:id="f66b0d13-7f34-436b-85f3-5205cd56ee12" description="Test" expectedErrorType="DB:BAD_SQL_SYNTAX">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="e241e58b-5d29-4913-9372-86503e2da8e4" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="46961303-7095-49cf-8a65-dbf45b8bb561" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:BAD_SQL_SYNTAX" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="c7ba7772-b2fb-405d-851c-3d87153c1146" >
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\patient:application\json:systemdb12-config" doc:id="a29f499b-c7ab-4271-bc00-c467007b4ed8" name="post:\patient:application\json:systemdb12-config" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemdb12-test-suite-post:\patient:application\json:systemdb12-DB:CONNECTIVITY" doc:id="dc3f71c8-db7a-4a74-8a7c-197932c8417c" description="Test" expectedErrorType="DB:CONNECTIVITY" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="e3f85377-8c81-44c1-934d-814196311370" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="46961303-7095-49cf-8a65-dbf45b8bb561" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:CONNECTIVITY" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="f137e50c-082c-45d8-b665-c5576951daac" >
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\patient:application\json:systemdb12-config" doc:id="9d8db13b-2090-4912-9568-c6e1b8bf6022" name="post:\patient:application\json:systemdb12-config" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemdb12-test-suite-post:\patient:application\json:systemdb12-DB:RETRY_EXHAUSTED" doc:id="41381e4d-0a7a-4d97-b357-5a2add81329c" description="Test" expectedErrorType="DB:RETRY_EXHAUSTED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="7c7ffcc8-2418-4dce-802a-cc8b771a3381" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="46961303-7095-49cf-8a65-dbf45b8bb561" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:RETRY_EXHAUSTED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="0975b79f-2e98-4c3d-b1c3-389611592bdd" >
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\patient:application\json:systemdb12-config" doc:id="06841142-c73c-4dce-82bd-e5bc20a5b85f" name="post:\patient:application\json:systemdb12-config" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="systemdb12-test-suite-post:\patient:application\json:systemdb12-DB:QUERY_EXECUTION" doc:id="9dc76b5b-9810-4ddd-a98e-eb67af45e5e0" description="Test" expectedErrorType="DB:QUERY_EXECUTION" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="92ba0c6b-28fb-409c-9d97-e7d94f052806" processor="db:insert" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Insert" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="46961303-7095-49cf-8a65-dbf45b8bb561" attributeName="doc:id" />
+					<munit-tools:with-attribute whereValue="Database_Config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="DB:QUERY_EXECUTION" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="de421952-8683-4b21-b856-830e62b9ee69" >
+				<munit:payload value='#[{&#10;  "mrn": "MRN0098765",&#10;  "firstName": "John1",&#10;  "lastName": "Doe",&#10;  "dateOfBirth": "1985-04-12",&#10;  "gender": "M",&#10;  "admissionDateTime": "2025-05-15T10:30:00Z",&#10;  "eventType": "A01",&#10;  "facility": "MAIN_HOSPITAL",&#10;  "attendingDoctor": "Dr. Smith"&#10;}]' />
+			</munit:set-event>
+			<flow-ref doc:name="Flow-ref to post:\patient:application\json:systemdb12-config" doc:id="594c26a1-752c-4d21-b569-25b729e76af8" name="post:\patient:application\json:systemdb12-config" />
+		</munit:execution>
+	</munit:test>
+
+</mule>

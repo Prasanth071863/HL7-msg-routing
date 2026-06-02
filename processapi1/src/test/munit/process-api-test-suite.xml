@@ -1,0 +1,415 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+    xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+    xmlns="http://www.mulesoft.org/schema/mule/core"
+    xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+    xmlns:http="http://www.mulesoft.org/schema/mule/http"
+    xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+        http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+    
+    <munit:config name="process-api-test-suite.xml" />
+
+    <!-- =================================================================== -->
+    <!-- TEST 1: APIKit Router happy path                                    -->
+    <!-- =================================================================== -->
+    <munit:test name="process-api-test-suite-patient-process-api-mainTest"
+                doc:id="c73bc531-a192-40e7-a4ff-24440a77079e"
+                description="Test the APIKit router in patient-process-api-main flow">
+
+        <munit:behavior>
+            <munit-tools:mock-when doc:name="Mock APIKit Router"
+                                   doc:id="5a78cd8a-797b-43c0-aed1-f5cbf6f3cbdc"
+                                   processor="apikit:router">
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute whereValue="patient-process-api-config"
+                                                attributeName="config-ref" />
+                </munit-tools:with-attributes>
+                <munit-tools:then-return>
+                    <munit-tools:payload value='#[output application/json --- {"status": "success", "message": "Patient admitted"}]' />
+                    <munit-tools:variables>
+                        <munit-tools:variable key="httpStatus" value="#[200]" />
+                        <munit-tools:variable key="outboundHeaders" value='#[{"Content-Type": "application/json"}]' />
+                    </munit-tools:variables>
+                </munit-tools:then-return>
+            </munit-tools:mock-when>
+        </munit:behavior>
+
+        <munit:execution>
+            <munit:set-event doc:name="Set Event"
+                             doc:id="18074046-d4a0-4aaa-8e36-0eedb749b793">
+                <munit:payload value='#[output application/json --- {
+  "mrn": "MRN-001",
+  "visitId": "VIS-2024-001",
+  "eventType": "ADT_A01"
+}]' mediaType="application/json" />
+                <munit:attributes value='#[output application/java --- {
+  method: "POST",
+  listenerPath: "/api/*",
+  requestPath: "/api/admission/publish",
+  relativePath: "/admission/publish",
+  headers: {"Content-Type": "application/json"}
+}]' />
+            </munit:set-event>
+
+            <flow-ref doc:name="Call patient-process-api-main"
+                      doc:id="42fc9844-b45f-4db2-b217-018fab579534"
+                      name="patient-process-api-main" />
+        </munit:execution>
+
+        <munit:validation>
+            <munit-tools:assert-that doc:name="Assert payload status is success"
+                                     doc:id="a6845742-6fa1-4eb9-a49b-d01a7c7bfbdd"
+                                     expression="#[payload.status]"
+                                     is='#[MunitTools::equalTo("success")]' />
+            <munit-tools:assert-that doc:name="Assert HTTP status is 200"
+                                     expression="#[vars.httpStatus]"
+                                     is="#[MunitTools::equalTo(200)]" />
+        </munit:validation>
+    </munit:test>
+
+    <!-- =================================================================== -->
+    <!-- TEST 2: patient-process-apiFlow - HL7 processing pipeline           -->
+    <!-- =================================================================== -->
+	<!-- [STUDIO:"process-api-test-suite-patient-process-apiFlowTest1-EMAIL:CONNECTIVITY"]<munit:test name="process-api-test-suite-patient-process-apiFlowTest1-EMAIL:CONNECTIVITY" doc:id="e55dae7e-4ab0-4926-b2a2-5f86b3e70e47" description="Test the HL7 file processing pipeline" expectedErrorType="EMAIL:CONNECTIVITY">
+		<munit:behavior>
+			<munit-tools:mock-when doc:name="Mock when" doc:id="8c432a77-0df6-460e-8b90-f9a1b3c868fe" processor="file:list">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="List" attributeName="doc:name" />
+					<munit-tools:with-attribute whereValue="0a10161d-dfdb-4be4-97be-df647cdc7b18" attributeName="doc:id" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="EMAIL:CONNECTIVITY" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to patient-process-apiFlow" doc:id="7b4ec054-ce6a-400b-b7d6-c4cebe12450d" name="patient-process-apiFlow" />
+		</munit:execution>
+	</munit:test> [STUDIO] -->
+	<munit:test name="process-api-test-suite-patient-process-apiFlowTest"
+            description="Happy path test for HL7 processing flow">
+    <munit:behavior>
+        
+        <!-- 1. Mock file:list — JSON format (not Java!) -->
+        <munit-tools:mock-when doc:name="Mock file:list" processor="file:list">
+            <munit-tools:with-attributes>
+                <munit-tools:with-attribute whereValue="List" attributeName="doc:name"/>
+            </munit-tools:with-attributes>
+            <munit-tools:then-return>
+                <munit-tools:payload value='#[output application/json ---
+                    [
+                        {
+                            "payload": "MSH|^~\\&amp;|EPIC|HOSP|||20240515083000||ADT^A01|MSG-001|P|2.5\rPID|1||MRN-001||Smith^John||19850412|M|||123 Main St^^Boston^MA^02101||617-555-0101\rPV1|1|I|CARDIO^B-204||||DOC042^Carter^Emily",
+                            "attributes": {
+                                "fileName": "patient-001.hl7"
+                            }
+                        }
+                    ]
+                ]' mediaType="application/json"/>
+            </munit-tools:then-return>
+        </munit-tools:mock-when>
+
+        <!-- 2. Mock file:read — HL7 text -->
+        <munit-tools:mock-when doc:name="Mock file:read" processor="file:read">
+            <munit-tools:with-attributes>
+                <munit-tools:with-attribute whereValue="Read" attributeName="doc:name"/>
+            </munit-tools:with-attributes>
+            <munit-tools:then-return>
+                <munit-tools:payload 
+                    value='#["MSH|^~\\&amp;|EPIC|HOSP|||20240515083000||ADT^A01|MSG-001|P|2.5\rPID|1||MRN-001||Smith^John||19850412|M|||123 Main St^^Boston^MA^02101||617-555-0101\rPV1|1|I|CARDIO^B-204||||DOC042^Carter^Emily"]'
+                    mediaType="text/plain"/>
+            </munit-tools:then-return>
+        </munit-tools:mock-when>
+
+        <!-- 3. Mock DB request -->
+        <munit-tools:mock-when doc:name="Mock Request to DB" processor="http:request">
+            <munit-tools:with-attributes>
+                <munit-tools:with-attribute whereValue="Request to DB" attributeName="doc:name"/>
+            </munit-tools:with-attributes>
+            <munit-tools:then-return>
+                <munit-tools:payload value='#[output application/json --- {"status": "SUCCESS", "message": "Patient record inserted."}]'/>
+            </munit-tools:then-return>
+        </munit-tools:mock-when>
+
+        <!-- 4. Mock AMQ request -->
+        <munit-tools:mock-when doc:name="Mock Request-AMQ" processor="http:request">
+            <munit-tools:with-attributes>
+                <munit-tools:with-attribute whereValue="Request-AMQ" attributeName="doc:name"/>
+            </munit-tools:with-attributes>
+            <munit-tools:then-return>
+                <munit-tools:payload value='#[output application/json --- {"status": "Published"}]'/>
+            </munit-tools:then-return>
+        </munit-tools:mock-when>
+
+        <!-- 5. Mock email send -->
+        <munit-tools:mock-when doc:name="Mock email send" processor="email:send">
+            <munit-tools:with-attributes>
+                <munit-tools:with-attribute whereValue="Send" attributeName="doc:name"/>
+            </munit-tools:with-attributes>
+            <munit-tools:then-return>
+                <munit-tools:payload value='#[null]'/>
+            </munit-tools:then-return>
+        </munit-tools:mock-when>
+
+    </munit:behavior>
+
+    <munit:execution>
+        <munit:set-event doc:name="Set Event">
+            <munit:payload value='#[output application/json --- {}]'/>
+            <munit:attributes value='#[output application/java --- {
+                method: "GET",
+                listenerPath: "/project",
+                requestPath: "/project",
+                relativePath: "/",
+                headers: {}
+            }]'/>
+        </munit:set-event>
+
+        <flow-ref doc:name="Call flow" name="patient-process-apiFlow"/>
+
+        <munit-tools:sleep doc:name="Wait for batch" 
+                           time="10000" timeUnit="MILLISECONDS"/>
+    </munit:execution>
+
+    <munit:validation>
+        <munit-tools:assert-that doc:name="Status is email sent"
+                                 expression="#[payload.status]"
+                                 is='#[MunitTools::equalTo("email sent")]'/>
+    </munit:validation>
+</munit:test>
+	<munit:test name="process-api-test-suite-patient-process-apiFlowTest1::FILE:CONNECTIVITY"
+            doc:id="abf36ef5-6029-4a75-bb78-39f75cad13c6"
+            description="Test error handler coverage" expectedErrorType="FILE:CONNECTIVITY">
+    <!-- NO expectedErrorType! -->
+    
+    <munit:behavior>
+        <munit-tools:mock-when doc:name="Mock file:list" processor="file:list">
+            <munit-tools:with-attributes>
+                <munit-tools:with-attribute whereValue="List" attributeName="doc:name"/>
+            </munit-tools:with-attributes>
+            <munit-tools:then-return>
+                <munit-tools:payload value='#[output application/json ---
+                    [
+                        {
+                            "payload": "MSH|^~\\&amp;|EPIC|HOSP|||20240515083000||ADT^A01|MSG-001|P|2.5\rPID|1||MRN-001||Smith^John||19850412|M|||123 Main St^^Boston^MA^02101||617-555-0101\rPV1|1|I|CARDIO^B-204||||DOC042^Carter^Emily",
+                            "attributes": {
+                                "fileName": "patient-001.hl7"
+                            }
+                        }
+                    ]
+                ]' mediaType="application/json"/>
+            </munit-tools:then-return>
+        </munit-tools:mock-when>
+
+        <munit-tools:mock-when doc:name="Mock file:read" processor="file:read">
+            <munit-tools:with-attributes>
+                <munit-tools:with-attribute whereValue="Read" attributeName="doc:name"/>
+            </munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="FILE:CONNECTIVITY" />
+				</munit-tools:then-return>
+        
+</munit-tools:mock-when>
+
+        <!-- FIXED: use then-call (not then-return) to throw error -->
+    </munit:behavior>
+
+    <munit:execution>
+        <munit:set-event doc:name="Set Event">
+            <munit:payload value="#[output application/json --- {}]"/>
+            <munit:attributes value='#[output application/java --- {
+                method: "GET",
+                listenerPath: "/project",
+                requestPath: "/project",
+                relativePath: "/",
+                headers: {}
+            }]'/>
+        </munit:set-event>
+        <flow-ref doc:name="Call flow" name="patient-process-apiFlow"/>
+    </munit:execution>
+</munit:test>
+	<munit:test name="process-api-test-suite-patient-process-apiFlowTest1::FILE:ACCESS_DENIED" doc:id="5b97edf9-5889-4467-bae6-bfa1534b5759" description="Test error handler coverage" expectedErrorType="FILE:ACCESS_DENIED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock file:list" doc:id="648d7a5e-cd5a-4a33-a25c-6167a61a7c13" processor="file:list" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="List" attributeName="doc:name" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[output application/json ---&#10;                    [&#10;                        {&#10;                            "payload": "MSH|^~\\&amp;|EPIC|HOSP|||20240515083000||ADT^A01|MSG-001|P|2.5\rPID|1||MRN-001||Smith^John||19850412|M|||123 Main St^^Boston^MA^02101||617-555-0101\rPV1|1|I|CARDIO^B-204||||DOC042^Carter^Emily",&#10;                            "attributes": {&#10;                                "fileName": "patient-001.hl7"&#10;                            }&#10;                        }&#10;                    ]&#10;                ]' mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock file:read" doc:id="9748e18b-099c-4bce-a125-ffe4f13dc401" processor="file:read" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Read" attributeName="doc:name" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="FILE:ACCESS_DENIED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="9c1e9ded-1a92-4e03-b20f-9c2aeddef381" >
+				<munit:payload value="#[output application/json --- {}]" />
+				<munit:attributes value='#[output application/java --- {&#10;                method: "GET",&#10;                listenerPath: "/project",&#10;                requestPath: "/project",&#10;                relativePath: "/",&#10;                headers: {}&#10;            }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Call flow" doc:id="0fd2d7f6-1547-4d7a-9c1e-c774b035ae18" name="patient-process-apiFlow" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="process-api-test-suite-patient-process-apiFlowTest1::FILE:FILE_LOCK" doc:id="0006836e-6771-41ae-8287-9e64124ca0ca" description="Test error handler coverage" expectedErrorType="FILE:FILE_LOCK" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock file:list" doc:id="ddcaeb22-5102-449e-a68b-924b5fb6b34a" processor="file:list" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="List" attributeName="doc:name" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[output application/json ---&#10;                    [&#10;                        {&#10;                            "payload": "MSH|^~\\&amp;|EPIC|HOSP|||20240515083000||ADT^A01|MSG-001|P|2.5\rPID|1||MRN-001||Smith^John||19850412|M|||123 Main St^^Boston^MA^02101||617-555-0101\rPV1|1|I|CARDIO^B-204||||DOC042^Carter^Emily",&#10;                            "attributes": {&#10;                                "fileName": "patient-001.hl7"&#10;                            }&#10;                        }&#10;                    ]&#10;                ]' mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock file:read" doc:id="3f11fc10-6147-4ffc-b0db-cf73157484d4" processor="file:read" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Read" attributeName="doc:name" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="FILE:FILE_LOCK" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="b865c41c-0576-49d5-9584-f13c2eca376f" >
+				<munit:payload value="#[output application/json --- {}]" />
+				<munit:attributes value='#[output application/java --- {&#10;                method: "GET",&#10;                listenerPath: "/project",&#10;                requestPath: "/project",&#10;                relativePath: "/",&#10;                headers: {}&#10;            }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Call flow" doc:id="14837a19-28c2-4a92-996f-8db28e7edbaa" name="patient-process-apiFlow" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="process-api-test-suite-patient-process-apiFlowTest1::FILE:ILLEGAL_PATH" doc:id="37579802-9725-4d1a-b4e9-29e7b853ccaa" description="Test error handler coverage" expectedErrorType="FILE:ILLEGAL_PATH" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock file:list" doc:id="4d026b5f-ae4e-4c39-994b-b05f65275e5c" processor="file:list" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="List" attributeName="doc:name" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:payload value='#[output application/json ---&#10;                    [&#10;                        {&#10;                            "payload": "MSH|^~\\&amp;|EPIC|HOSP|||20240515083000||ADT^A01|MSG-001|P|2.5\rPID|1||MRN-001||Smith^John||19850412|M|||123 Main St^^Boston^MA^02101||617-555-0101\rPV1|1|I|CARDIO^B-204||||DOC042^Carter^Emily",&#10;                            "attributes": {&#10;                                "fileName": "patient-001.hl7"&#10;                            }&#10;                        }&#10;                    ]&#10;                ]' mediaType="application/json" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+			<munit-tools:mock-when doc:name="Mock file:read" doc:id="f4d049d9-63ac-430c-8234-c1eda065a1c2" processor="file:read" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="Read" attributeName="doc:name" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="FILE:ILLEGAL_PATH" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<munit:set-event doc:name="Set Event" doc:id="776d4773-d5c2-455d-8981-30ad4655be16" >
+				<munit:payload value="#[output application/json --- {}]" />
+				<munit:attributes value='#[output application/java --- {&#10;                method: "GET",&#10;                listenerPath: "/project",&#10;                requestPath: "/project",&#10;                relativePath: "/",&#10;                headers: {}&#10;            }]' />
+			</munit:set-event>
+			<flow-ref doc:name="Call flow" doc:id="dfe4ae33-e618-4fe9-b64e-74cbf301fa47" name="patient-process-apiFlow" />
+		</munit:execution>
+	</munit:test>
+	<!-- [STUDIO:"process-api-test-suite-patient-process-api-consoleTest"]<munit:test name="process-api-test-suite-patient-process-api-consoleTest" doc:id="db94e03b-bfbf-496c-a446-a911deed81c1" description="Test">
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to patient-process-api-console" doc:id="716dff91-9353-4428-b805-e362c420462e" name="patient-process-api-console"/>
+		</munit:execution>
+	</munit:test> [STUDIO] -->
+	<munit:test name="process-api-test-suite-patient-process-apiAPIKIT:BAD_REQUEST" doc:id="bdaf7575-fb28-4138-80c1-217490b9cf18" description="Test" expectedErrorType="APIKIT:BAD_REQUEST">
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="070db2e6-4a79-47ea-a35b-2879f52d85bb" processor="apikit:router">
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="patient-process-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:BAD_REQUEST" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to patient-process-api-main" doc:id="e7b93c1b-1b7c-45e2-8d0d-49edb32ee7ad" name="patient-process-api-main"/>
+		</munit:execution>
+	</munit:test>
+	<munit:test name="process-api-test-suite-patient-process-apiAPIKIT:NOT_FOUND" doc:id="63ff0e43-be4b-4f5e-9f35-c8025303602e" description="Test" expectedErrorType="APIKIT:NOT_FOUND" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="9e8a1bf8-f37d-41ff-ba96-281be7d146ea" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="patient-process-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_FOUND" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to patient-process-api-main" doc:id="734b7daf-227f-4e41-ac54-7aa8bb9804a9" name="patient-process-api-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="process-api-test-suite-patient-process-apiAPIKIT:UNSUPPORTED_MEDIA_TYPE" doc:id="a08ef156-2ee5-4c84-92a7-b38646035879" description="Test" expectedErrorType="APIKIT:UNSUPPORTED_MEDIA_TYPE" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="261a2e19-2970-4868-ac74-1511f7046e67" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="patient-process-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:UNSUPPORTED_MEDIA_TYPE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to patient-process-api-main" doc:id="ffb7d354-dba3-4509-b876-859c62ff4093" name="patient-process-api-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="process-api-test-suite-patient-process-apiAPIKIT:NOT_IMPLEMENTED" doc:id="4b00119a-32f5-40eb-ac05-1eb67b18f032" description="Test" expectedErrorType="APIKIT:NOT_IMPLEMENTED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="54e0d71b-a256-47ac-a86a-d525dcbaa629" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="patient-process-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_IMPLEMENTED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to patient-process-api-main" doc:id="c918cb0a-b288-416d-99bd-bbe6b74f4869" name="patient-process-api-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="process-api-test-suite-patient-process-apiAPIKIT:NOT_ACCEPTABLE" doc:id="7b481921-5319-4b82-b515-a620278d8215" description="Test" expectedErrorType="APIKIT:NOT_ACCEPTABLE" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="ca176207-e38a-4e96-b541-0434888d7277" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="patient-process-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:NOT_ACCEPTABLE" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to patient-process-api-main" doc:id="e917cbc5-7c9e-4367-851f-11a45aa6cc36" name="patient-process-api-main" />
+		</munit:execution>
+	</munit:test>
+	<munit:test name="process-api-test-suite-patient-process-apiAPIKIT:METHOD_NOT_ALLOWED" doc:id="b652e9af-d4d2-46af-bd7f-7c857373857f" description="Test" expectedErrorType="APIKIT:METHOD_NOT_ALLOWED" >
+		<munit:behavior >
+			<munit-tools:mock-when doc:name="Mock when" doc:id="f6b16afd-cc07-4854-9c2c-9bc15b3493d4" processor="apikit:router" >
+				<munit-tools:with-attributes >
+					<munit-tools:with-attribute whereValue="patient-process-api-config" attributeName="config-ref" />
+				</munit-tools:with-attributes>
+				<munit-tools:then-return >
+					<munit-tools:error typeId="APIKIT:METHOD_NOT_ALLOWED" />
+				</munit-tools:then-return>
+			</munit-tools:mock-when>
+		</munit:behavior>
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to patient-process-api-main" doc:id="54c3468f-146d-4958-b5e4-dfb4dcd3c732" name="patient-process-api-main" />
+		</munit:execution>
+	</munit:test>
+
+
+</mule>

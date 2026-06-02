@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+	<error-handler name="errorhandlerDB"
+		doc:id="ca1d8442-c0b5-42b0-a06a-b29dfc1b5e52">
+
+		<!-- 13. DB:BAD_SQL_SYNTAX -->
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="DB:BAD_SQL_SYNTAX"
+			doc:id="59bc1071-7104-497a-9cb6-181e431132f0" type="DB:BAD_SQL_SYNTAX">
+			<ee:transform doc:name="Transform Message"
+				doc:id="a66a797a-58d0-46d0-831f-894d98ebf477">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 400,
+        errorType: "Bad SQL Syntax Error",
+        errorDescription: "The SQL query syntax is invalid. Please verify the query structure and parameters."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+
+		<!-- 14. DB:CONNECTIVITY -->
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="DB:CONNECTIVITY"
+			doc:id="253acab1-24fd-4204-ab3b-b64fe4ac2816" type="DB:CONNECTIVITY">
+			<ee:transform doc:name="Transform Message"
+				doc:id="2c5c5b8f-d990-4113-8bdc-3622edf91da5">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 503,
+        errorType: "Database Connectivity Error",
+        errorDescription: "Unable to connect to the database. Please verify database availability and credentials."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+
+		<!-- 15. DB:QUERY_EXECUTION -->
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="DB:QUERY_EXECUTION"
+			doc:id="0a2b4083-a58f-41d8-a1b7-cd1f118680b1" type="DB:QUERY_EXECUTION">
+			<ee:transform doc:name="Transform Message"
+				doc:id="7aa02696-cfde-498b-a2be-5384f64cf808">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 500,
+        errorType: "Database Query Execution Error",
+        errorDescription: "Failed to execute the database query. Please check the query and database state."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+
+		<!-- 16. DB:RETRY_EXHAUSTED -->
+		<on-error-propagate enableNotifications="true"
+			logException="true" doc:name="DB:RETRY_EXHAUSTED"
+			doc:id="38c7d3a5-9961-499e-8cc9-bf347039f5f5" type="DB:RETRY_EXHAUSTED">
+			<ee:transform doc:name="Transform Message"
+				doc:id="97a4ffd4-6ccb-4896-849f-83f1f4a30210">
+				<ee:message>
+					<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 504,
+        errorType: "Database Retry Exhausted Error",
+        errorDescription: "All retry attempts to the database have been exhausted. The service is temporarily unavailable."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+
+	</error-handler>
+
+</mule>

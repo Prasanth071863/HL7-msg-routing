@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:core="http://www.mulesoft.org/schema/mule/core"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+
+<core:error-handler name="errorhandlerError_Handler"
+	doc:id="4dda72df-a816-4215-bfa8-9fda8238c1ff">
+	<!-- 13. DB:BAD_SQL_SYNTAX -->
+<on-error-propagate enableNotifications="true"
+	logException="true" doc:name="DB:BAD_SQL_SYNTAX"
+	doc:id="7d164bd6-e7ea-498f-9119-5984e79d614c" type="DB:BAD_SQL_SYNTAX">
+	<ee:transform doc:name="Transform Message"
+		doc:id="d254704a-b282-4b28-99e1-8926ac74b9db">
+		<ee:message>
+			<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 400,
+        errorType: "Bad SQL Syntax Error",
+        errorDescription: "The SQL query syntax is invalid. Please verify the query structure and parameters."
+    }
+}]]></ee:set-payload>
+
+		</ee:message>
+	</ee:transform>
+</on-error-propagate>
+
+<!-- 14. DB:CONNECTIVITY -->
+<on-error-propagate enableNotifications="true"
+	logException="true" doc:name="DB:CONNECTIVITY"
+	doc:id="eecf7e2d-3b18-449a-905a-dea0da254ce2" type="DB:CONNECTIVITY">
+	<ee:transform doc:name="Transform Message"
+		doc:id="707f310f-dd2a-4c81-a92d-287c9fe6d6db">
+		<ee:message>
+			<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 503,
+        errorType: "Database Connectivity Error",
+        errorDescription: "Unable to connect to the database. Please verify database availability and credentials."
+    }
+}]]></ee:set-payload>
+
+		</ee:message>
+	</ee:transform>
+</on-error-propagate>
+
+<!-- 15. DB:QUERY_EXECUTION -->
+<on-error-propagate enableNotifications="true"
+	logException="true" doc:name="DB:QUERY_EXECUTION"
+	doc:id="a8266746-0492-4cfb-b5d8-097bfa95466e" type="DB:QUERY_EXECUTION">
+	<ee:transform doc:name="Transform Message"
+		doc:id="e343c27e-31ce-4b7c-aeaa-373ecebe739c">
+		<ee:message>
+			<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 500,
+        errorType: "Database Query Execution Error",
+        errorDescription: "Failed to execute the database query. Please check the query and database state."
+    }
+}]]></ee:set-payload>
+
+		</ee:message>
+	</ee:transform>
+</on-error-propagate>
+
+<!-- 16. DB:RETRY_EXHAUSTED -->
+<on-error-propagate
+	xmlns:core="http://www.mulesoft.org/schema/mule/core"
+	enableNotifications="true" logException="true"
+	doc:name="DB:RETRY_EXHAUSTED"
+	doc:id="2af358d9-6c0b-49c7-b91b-f6a578251f93" type="DB:RETRY_EXHAUSTED"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	<ee:transform doc:name="Transform Message"
+		doc:id="9c40c730-e87e-439a-97f3-19522e89de2f">
+		<ee:message>
+			<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 504,
+        errorType: "Database Retry Exhausted Error",
+        errorDescription: "All retry attempts to the database have been exhausted. The service is temporarily unavailable."
+    }
+}]]></ee:set-payload>
+
+		</ee:message>
+	</ee:transform>
+	
+</on-error-propagate>
+<!-- 17. JMS:DESTINATION_NOT_FOUND -->
+
+		<!-- 18. JMS:ILLEGAL_BODY -->
+
+		<!-- 19. JMS:PUBLISHING -->
+
+		<!-- 20. JMS:SECURITY -->
+
+</core:error-handler>
+	<error-handler name="errorhandlerError_Handler1" doc:id="dc2a1887-1e79-4470-bab7-ebe602c4a974" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="JMS:SECURITY" doc:id="c403c578-cd37-4518-b351-68b3fa6d39b5" type="JMS:SECURITY" >
+			<ee:transform doc:name="Transform Message" doc:id="cf385bef-1d6b-44af-beb6-94efafbfd9a0" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 401,
+        errorType: "JMS Security Error",
+        errorDescription: "Authentication or authorization failed for the JMS operation. Please verify credentials and permissions."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="JMS:PUBLISHING" doc:id="3cc78773-6421-4001-a373-0c0a8653c0e3" type="JMS:PUBLISHING" >
+			<ee:transform doc:name="Transform Message" doc:id="10d2e478-e731-4afb-81cc-f1a9ba940877" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 502,
+        errorType: "JMS Publishing Error",
+        errorDescription: "Failed to publish the message to the JMS destination. Please verify broker availability and connection."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="JMS:ILLEGAL_BODY" doc:id="4d8efc70-512d-4ab9-965a-235ef30ac031" type="JMS:ILLEGAL_BODY" >
+			<ee:transform doc:name="Transform Message" doc:id="30a66202-f003-4c43-8040-eed5a31c674e" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 400,
+        errorType: "JMS Illegal Body",
+        errorDescription: "The message body is not valid for the JMS destination. Please check the body format and content."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="JMS:DESTINATION_NOT_FOUND" doc:id="9fa9b0d9-a5be-4769-9203-9fdf18fe906e" type="JMS:DESTINATION_NOT_FOUND" >
+			<ee:transform doc:name="Transform Message" doc:id="7648c44a-4ad3-4ae0-b791-91145f170b6a" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: {
+        code: 404,
+        errorType: "JMS Destination Not Found",
+        errorDescription: "The specified JMS destination (queue or topic) does not exist. Please verify the destination name."
+    }
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+	</error-handler>
+
+</mule>

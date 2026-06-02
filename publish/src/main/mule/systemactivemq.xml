@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns:jms="http://www.mulesoft.org/schema/mule/jms" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+http://www.mulesoft.org/schema/mule/jms http://www.mulesoft.org/schema/mule/jms/current/mule-jms.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
+    <http:listener-config name="systemactivemq-httpListenerConfig">
+        <http:listener-connection host="localhost" port="8082" />
+    </http:listener-config>
+    <apikit:config name="systemactivemq-config" api="resource::b70aa4dd-4efb-443d-9265-292491794c24:systemactivemq:1.0.0:raml:zip:systemactivemq.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <jms:config name="JMS_Config" doc:name="JMS Config" doc:id="d8db20b1-6bd3-4080-adcd-3eb92e38e7e4" >
+		<jms:active-mq-connection username="admin" password="admin" >
+			<jms:factory-configuration brokerUrl="tcp://0.0.0.0:61616" />
+		</jms:active-mq-connection>
+		<jms:consumer-config >
+			<jms:consumer-type >
+				<jms:topic-consumer />
+			</jms:consumer-type>
+		</jms:consumer-config>
+	</jms:config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="6a152a91-3554-420a-ad5c-3bce32376136" >
+		<db:my-sql-connection host="localhost" port="3306" user="root" password="root" database="hl7_db" />
+	</db:config>
+	<flow name="systemactivemq-main">
+        <http:listener config-ref="systemactivemq-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="systemactivemq-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:BAD_REQUEST">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Bad request"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Method not allowed"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">405</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not acceptable"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">406</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Unsupported media type"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">415</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not Implemented"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">501</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="systemactivemq-console">
+        <http:listener config-ref="systemactivemq-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="systemactivemq-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="post:\admission\publish:application\json:systemactivemq-config">
+		<logger level="INFO" doc:name="Logger" doc:id="b85da6c9-953b-4694-9d1e-9f027597d8ec" message='"Published"'/>
+		<jms:publish doc:name="Publish" doc:id="a568d36e-891e-4ffd-876d-7cc1a323d718" config-ref="JMS_Config" destination="Topic" destinationType="TOPIC"/>
+		<error-handler ref="errorhandlerError_Handler1" />
+    </flow>
+	<flow name="billingsystem" doc:id="4118905d-a203-4651-ac08-6352b9f13308" >
+		<jms:listener doc:name="On New Message" doc:id="5582b4c6-11b5-4806-b51c-51ef783652a3" config-ref="JMS_Config" destination="Topic" numberOfConsumers="1">
+			<jms:consumer-type >
+				<jms:topic-consumer />
+			</jms:consumer-type>
+		</jms:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="ce3af4d3-d1da-414a-8bb2-a45b95049494" message='"BILLING SYSTEM"'/>
+		<db:insert doc:name="Insert" doc:id="7bdf821d-c5cc-4f9c-8266-39f4bc6a68fa" config-ref="Database_Config">
+			<db:sql ><![CDATA[INSERT INTO billing_system (
+    mrn,
+    visit_id,
+    event_type,
+    ward,
+    admit_datetime,
+    hl7_message_id,
+    published_at,
+    billing_status
+) VALUES (
+    :mrn,
+    :visitId,
+    :eventType,
+    :ward,
+    :admitDatetime,
+    :hl7MessageId,
+    :publishedAt,
+    :billingStatus
+)
+ ]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+    "mrn": payload.mrn default null,
+    "visitId": payload.visitId default null,
+    "eventType": payload.eventType default null,
+    "ward": payload.ward default null,
+    "admitDatetime": (payload.admitDatetime as DateTime) as String {format: "yyyy-MM-dd HH:mm:ss"} default null,
+    "hl7MessageId": payload.hl7MessageId default null,
+    "publishedAt": (payload.publishedAt default now()) as String {format: "yyyy-MM-dd HH:mm:ss"},
+    "billingStatus": payload.billingStatus default "PENDING"
+}]]]></db:input-parameters>
+		</db:insert>
+		<error-handler ref="errorhandlerError_Handler" />
+	</flow>
+	<flow name="pharmacysystem" doc:id="8f7eb48f-cbd2-47b3-845a-926b4406f7e0" >
+		<jms:listener doc:name="On New Message" doc:id="57240f78-a98d-45f6-a7e0-c4608fb610de" config-ref="JMS_Config" destination="Topic" numberOfConsumers="1" >
+			<jms:consumer-type >
+				<jms:topic-consumer />
+			</jms:consumer-type>
+		</jms:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="b25ae87c-3bb8-4a07-93f8-2d2dbbafa157" message='"BILLING SYSTEM"' />
+		<db:insert doc:name="Insert" doc:id="6497c0ec-65db-4cfd-b83e-a95a88a42306" config-ref="Database_Config" >
+			<db:sql ><![CDATA[INSERT INTO pharmacysystem (
+    mrn,
+    visit_id,
+    event_type,
+    ward,
+    admit_datetime,
+    hl7_message_id,
+    published_at,
+    billing_status
+) VALUES (
+    :mrn,
+    :visitId,
+    :eventType,
+    :ward,
+    :admitDatetime,
+    :hl7MessageId,
+    :publishedAt,
+    :billingStatus
+)
+ ]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+    "mrn": payload.mrn default null,
+    "visitId": payload.visitId default null,
+    "eventType": payload.eventType default null,
+    "ward": payload.ward default null,
+    "admitDatetime": (payload.admitDatetime as DateTime) as String {format: "yyyy-MM-dd HH:mm:ss"} default null,
+    "hl7MessageId": payload.hl7MessageId default null,
+    "publishedAt": (payload.publishedAt default now()) as String {format: "yyyy-MM-dd HH:mm:ss"},
+    "billingStatus": payload.billingStatus default "PENDING"
+}]]]></db:input-parameters>
+		</db:insert>
+		<error-handler ref="errorhandlerError_Handler" />
+	</flow>
+	<flow name="EHRS" doc:id="5fc15866-0929-4775-bbf4-f8c9de31171e" >
+		<jms:listener doc:name="On New Message" doc:id="7ac193f7-71b7-43ee-a7e9-ca693d38be92" config-ref="JMS_Config" destination="Topic" numberOfConsumers="1" >
+			<jms:consumer-type >
+				<jms:topic-consumer />
+			</jms:consumer-type>
+		</jms:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="1cdb6dba-e748-474a-b1f3-63c591acfa36" message='"BILLING SYSTEM"' />
+		<db:insert doc:name="Insert" doc:id="4c7eb768-87ec-4618-bb4b-541074371a78" config-ref="Database_Config" >
+			<db:sql ><![CDATA[INSERT INTO EHRS(
+    mrn,
+    visit_id,
+    event_type,
+    ward,
+    admit_datetime,
+    hl7_message_id,
+    published_at,
+    billing_status
+) VALUES (
+    :mrn,
+    :visitId,
+    :eventType,
+    :ward,
+    :admitDatetime,
+    :hl7MessageId,
+    :publishedAt,
+    :billingStatus
+)
+ ]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+    "mrn": payload.mrn default null,
+    "visitId": payload.visitId default null,
+    "eventType": payload.eventType default null,
+    "ward": payload.ward default null,
+    "admitDatetime": (payload.admitDatetime as DateTime) as String {format: "yyyy-MM-dd HH:mm:ss"} default null,
+    "hl7MessageId": payload.hl7MessageId default null,
+    "publishedAt": (payload.publishedAt default now()) as String {format: "yyyy-MM-dd HH:mm:ss"},
+    "billingStatus": payload.billingStatus default "PENDING"
+}]]]></db:input-parameters>
+		</db:insert>
+		<error-handler ref="errorhandlerError_Handler" />
+	</flow>
+	<flow name="nursingstation" doc:id="cf4ccb05-5ff3-4a88-8417-ef58a11c393c" >
+		<jms:listener doc:name="On New Message" doc:id="730f28c7-2b15-40a8-b8a2-b2e9439adc3c" config-ref="JMS_Config" destination="Topic" numberOfConsumers="1" >
+			<jms:consumer-type >
+				<jms:topic-consumer />
+			</jms:consumer-type>
+		</jms:listener>
+		<logger level="INFO" doc:name="Logger" doc:id="95f89117-2cec-451d-91ec-2607159479da" message='"BILLING SYSTEM"' />
+		<db:insert doc:name="Insert" doc:id="00fa0ac1-a52f-4e34-af2a-efb8f1eb0640" config-ref="Database_Config" >
+			<db:sql ><![CDATA[INSERT INTO nursingstation(
+    mrn,
+    visit_id,
+    event_type,
+    ward,
+    admit_datetime,
+    hl7_message_id,
+    published_at,
+    billing_status
+) VALUES (
+    :mrn,
+    :visitId,
+    :eventType,
+    :ward,
+    :admitDatetime,
+    :hl7MessageId,
+    :publishedAt,
+    :billingStatus
+)
+ ]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+    "mrn": payload.mrn default null,
+    "visitId": payload.visitId default null,
+    "eventType": payload.eventType default null,
+    "ward": payload.ward default null,
+    "admitDatetime": (payload.admitDatetime as DateTime) as String {format: "yyyy-MM-dd HH:mm:ss"} default null,
+    "hl7MessageId": payload.hl7MessageId default null,
+    "publishedAt": (payload.publishedAt default now()) as String {format: "yyyy-MM-dd HH:mm:ss"},
+    "billingStatus": payload.billingStatus default "PENDING"
+}]]]></db:input-parameters>
+		</db:insert>
+		<error-handler ref="errorhandlerError_Handler" />
+	</flow>
+</mule>
